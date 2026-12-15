@@ -19,6 +19,7 @@ export type Plot = {
 	collectPad: BasePart,
 	liftAnchor: BasePart, -- placeholder; CarBuilder places the actual lift here
 	dealershipPad: BasePart, -- placeholder; CarBuilder wires selling here
+	driveSpawnPad: BasePart, -- where DrivingService spawns the player's drivable car
 }
 
 local PlotBuilder = {}
@@ -177,6 +178,15 @@ local function buildPlot(index: number, parent: Instance): Plot
 	)
 	addLabel(dealershipPad, "Sell")
 
+	local driveSpawnPad = newPart(
+		"DriveSpawnPad",
+		Vector3.new(8, 1, 10),
+		plotCFrame * CFrame.new(18, 0.5, -10),
+		Color3.fromRGB(90, 160, 200),
+		model
+	)
+	addLabel(driveSpawnPad, "Drive")
+
 	-- Player.RespawnLocation requires an actual SpawnLocation instance, not
 	-- just any BasePart.
 	local spawnPoint = Instance.new("SpawnLocation")
@@ -198,6 +208,7 @@ local function buildPlot(index: number, parent: Instance): Plot
 		collectPad = collectPad,
 		liftAnchor = liftAnchor,
 		dealershipPad = dealershipPad,
+		driveSpawnPad = driveSpawnPad,
 	}
 end
 

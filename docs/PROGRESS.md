@@ -5,6 +5,46 @@ section.
 
 ## Done
 
+- **Driving** (`VehicleBuilder`, `DrivingService`, `DrivingClient`): `SpawnCar`
+  builds a drivable car - VehicleSeat chassis + 4 wheels on motorized
+  `HingeConstraint`s, no `BodyMover`s - from the player's actual
+  `builtCar.stats`, at the plot's new `DriveSpawnPad`; sets network
+  ownership to the driver and sits them in the seat; despawns the old
+  car on leave, respawn, or a new spawn (one active car per player,
+  `Config.Vehicle.SpawnCooldownSeconds` cooldown). `FlipReset` rights a
+  car tipped past `Config.Vehicle.FlipResetUpAngleDegrees`, rate-limited.
+  A server loop polls every active car's speed every
+  `Config.Vehicle.SpeedCheckIntervalSeconds` and clamps it to that car's
+  real `MaxSpeed` (plus tolerance) - never trusting the client. Client
+  side: engine pitch scaling with speed, a simple speedometer, R-key
+  flip-reset request - cosmetic only, default vehicle-follow camera.
+  Branch `feature/driving` pushed, PR opened (base `feature/car-builder`,
+  not merged): https://github.com/rswift101806-ctrl/Roblox-Car-Tycoon/pull/4
+  - **Bugs found & fixed while playtesting**: a wheel hinge's
+    `MotorMaxTorque` was a flat `500000`, wildly larger than the seat's
+    own `Torque` - it snapped velocity to the seat's target within a
+    single physics step, defeating the server's speed-cap clamp entirely
+    (confirmed: an injected 80 stud/s overspeed dropped to ~0 within
+    50ms, never getting clamped to the intended ~58 cap) and would have
+    made acceleration feel like a teleport instead of a ramp. Fixed by
+    tying it to the car's own configured `Torque` instead. Fixing that
+    exposed a second, more fundamental gap: since the driver owns the
+    network for responsive controls, a plain server-side velocity clamp
+    could be immediately overwritten by a cheating client's own next
+    physics replication - fixed by having a detected violation briefly
+    reclaim network ownership to the server during the correction,
+    confirmed via a live test (owner goes driver -> server -> driver).
+    Also, assigning a `Sound.SoundId` to the placeholder
+    `"rbxassetid://0"` triggered a failed-asset console warning even
+    when never played; now left unset until a real asset id exists.
+  - Playtested end-to-end through the real `SpawnCar`/`FlipReset`
+    remotes via the `Roblox_Studio` MCP mirror: spawned car has the
+    correct stats-derived `MaxSpeed`/`Torque`/`TurnSpeed`, correct
+    network ownership, correctly seated; only one car exists after
+    spawning twice and after a forced respawn; `FlipReset` rights a
+    flipped car and rejects `NotFlipped` when upright; the speed-cap
+    loop clamps an injected overspeed and reclaims/restores network
+    ownership around the correction; no console errors.
 - **CarBuilder** (`GarageService`, `CarBuildService`, `CarModelBuilder`):
   `SelectPart` buys/equips a tier into one of the 5 slots (validated
   slot/tier, blocked once a car is built, rejects re-buying the already-
@@ -99,13 +139,22 @@ section.
 
 ## Left (queue order)
 
-1. **Feel pass**: tweens on buttons/cash counter, money popups, purchase/
+1. **Drag strip** (`feature/drag-strip`, stacked on `feature/driving`) -
+   next up.
+2. **UI** (`feature/ui`, stacked on `feature/drag-strip`).
+3. **Feel pass**: tweens on buttons/cash counter, money popups, purchase/
    sell sound+particle hooks - wherever not already covered while
    building tycoon-core/CarBuilder (bay-stand reveal tween and collect-
    pad label are already done; purchase/sell/build have no sound,
-   particle, or money-popup feedback yet).
-2. **Self-review pass** over everything new, for bugs/exploits, once the
-   queue above is done. List fixes here, not just "reviewed, looks fine."
+   particle, or money-popup feedback yet). May fold into the new batch's
+   own end-of-batch self-review rather than being done as a separate
+   pass - deciding once Drag Strip/UI are further along.
+4. **Self-review pass** over everything new, for bugs/exploits/leaks,
+   once the full Driving/Drag-strip/UI batch is done (the new batch's
+   own instructions ask for this explicitly, so it supersedes/absorbs
+   the original queue's separate self-review item above). List fixes
+   here, not just "reviewed, looks fine" - plus a "how to test
+   everything" checklist for the user.
 
 ## Decisions made and why
 
@@ -122,6 +171,45 @@ section.
 - Chose Rokit over Aftman because the user explicitly asked for Rokit in
   a follow-up message; removed `aftman.toml` entirely rather than keeping
   both.
+- **No per-wheel spring suspension for Driving.** `VehicleSeat` only
+  auto-forwards Throttle/Steer to hinge motors reachable through a
+  *rigid* connection to the seat (confirmed via the official VehicleSeat
+  reference docs) - a spring between a wheel and the chassis breaks that
+  detection entirely. Built all 4 wheels on rigid motorized
+  `HingeConstraint`s directly off the seat instead: still real
+  constraint-based physics, no deprecated `BodyMover`s, and gets
+  keyboard/gamepad/mobile input for free via the seat's native
+  Throttle/Steer. Real independent suspension travel would need a
+  different (more complex, riskier) rig and was judged not worth it for
+  this pass.
+- **Declined Roblox's newer Server Authority and Input Action System
+  features for Driving** (surfaced via `get_best_practices`), because
+  both require a game-settings change (`Workspace.AuthorityMode`,
+  `Workspace.PlayerScriptsUseInputActionSystem`) that the standing "never
+  change game settings" rule rules out. Used classic network ownership +
+  a server-side polling speed cap, and classic `UserInputService` input,
+  instead - consistent with an earlier session's same call on
+  Character Controller Library.
+- **Speed-cap enforcement briefly reclaims network ownership on a
+  violation** rather than just setting velocity, because the driver
+  normally owns the network for responsive controls - a plain clamp
+  could otherwise be overwritten by a cheating client's own very next
+  physics replication. Confirmed this was a real gap, not a
+  hypothetical: see the Driving bug-fix notes above.
+
+## Rojo connection status
+
+Confirmed via a live marker-string test (added a comment to
+`Config.luau`, read the Studio ModuleScript's `.Source` directly) that
+this session's Rojo process (`rojo serve`, running on the machine per
+`tasklist`/`netstat`) is **not** connected to the Studio instance this
+session's MCP reaches. Per the standing instruction, continued syncing
+every file manually into Studio via the `Roblox_Studio` MCP's
+`multi_edit` for all testing in this session (CarBuilder and Driving)
+- the repo files remain the source of truth throughout. The user may
+need to click "Connect" in the Rojo Studio plugin on this specific
+Studio window, or this MCP may be reaching a different Studio window
+than the one `rojo serve` is attached to.
 
 ## Needs the user's judgment
 
