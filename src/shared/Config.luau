@@ -96,6 +96,28 @@ local Config = {
 		WheelWidth = 1,
 	},
 
+	-- Drivable vehicle tuning (VehicleBuilder/DrivingService). Maps a built
+	-- car's stats to VehicleSeat/constraint physics - every stat->physics
+	-- constant lives here, never inline in the physics code.
+	Vehicle = {
+		BaseMaxSpeed = 40, -- studs/sec at stats.speed == 0
+		MaxSpeedPerSpeedStat = 0.45,
+		BaseTorque = 6000, -- at stats.acceleration == 0
+		TorquePerAccelerationStat = 120,
+		BaseTurnSpeed = 4,
+		TurnSpeedPerHandlingStat = 0.03,
+		BaseWheelFriction = 1.2,
+		WheelFrictionPerHandlingStat = 0.01,
+		SpeedCapToleranceMultiplier = 1.15, -- allowed overshoot (downhill etc.) before the server clamps
+		SpeedCheckIntervalSeconds = 0.2,
+		SpawnCooldownSeconds = 3,
+		FlipResetCooldownSeconds = 3,
+		FlipResetUpAngleDegrees = 35, -- only allow a manual reset if tipped past this
+		EnginePitchMin = 0.8,
+		EnginePitchMax = 1.6,
+		EnginePitchSpeedRange = 80, -- studs/sec of speed over which pitch ramps from min to max
+	},
+
 	DragStrip = {
 		LeaderboardSize = 10,
 	},
@@ -105,6 +127,7 @@ local Config = {
 		Purchase = "rbxassetid://0",
 		Sell = "rbxassetid://0",
 		BayUnlocked = "rbxassetid://0",
+		Engine = "rbxassetid://0",
 	},
 	Particles = {
 		Purchase = "rbxassetid://0",

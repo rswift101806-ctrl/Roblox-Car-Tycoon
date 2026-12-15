@@ -26,6 +26,12 @@
         },
         "SellCar": {
           "$className": "RemoteFunction"
+        },
+        "SpawnCar": {
+          "$className": "RemoteFunction"
+        },
+        "FlipReset": {
+          "$className": "RemoteFunction"
         }
       }
     },
