@@ -8,9 +8,6 @@ Packages/
 ServerPackages/
 .wally-cache/
 
-# Aftman-installed tool binaries
-.aftman/
-
 # Editor / OS
 .vscode/*
 !.vscode/extensions.json
