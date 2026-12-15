@@ -19,21 +19,35 @@ balance numbers in `Config`).
 ## Prerequisites
 
 - [Roblox Studio](https://create.roblox.com/)
-- [Aftman](https://github.com/LPGhatguy/aftman) (recommended, manages tool versions)
+- [Rokit](https://github.com/rojo-rbx/rokit) (recommended, manages tool versions)
 
 ## Setup
 
-Install the pinned version of Rojo with Aftman:
+Install the pinned version of Rojo with Rokit:
 
 ```bash
-aftman install
+rokit install
 ```
 
-Or install Rojo directly if you don't use Aftman:
+Or install Rojo directly if you don't use Rokit:
 
 ```bash
 cargo install rojo
 ```
+
+Install the Rojo Studio plugin (one-time setup; re-run after a Rojo version
+bump):
+
+```bash
+rojo plugin install
+```
+
+If that errors with "Couldn't find registry keys, Roblox might not be
+installed" even though Studio is installed, Rojo couldn't resolve the Studio
+install path on this machine - download `Rojo.rbxm` from the
+[matching GitHub release](https://github.com/rojo-rbx/rojo/releases) instead
+and drop it directly into `%LOCALAPPDATA%\Roblox\Plugins\`. Restart Studio
+afterwards so it picks up the new plugin file.
 
 ## Running Rojo
 
@@ -43,13 +57,11 @@ cargo install rojo
    rojo serve
    ```
 
-2. In Roblox Studio, install the [Rojo plugin](https://create.roblox.com/store/asset/13916111004) (one-time setup).
-
-3. In Studio, open the Rojo plugin panel and click **Connect**. This syncs
+2. In Studio, open the Rojo plugin panel and click **Connect**. This syncs
    `src/` into your open place file live — edits to the filesystem appear in
    Studio immediately, and you can test by pressing Play.
 
-4. Stop syncing with the plugin's **Disconnect** button when you're done, and
+3. Stop syncing with the plugin's **Disconnect** button when you're done, and
    stop the server with `Ctrl+C` in the terminal.
 
 ## Building a place file
