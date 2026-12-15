@@ -324,7 +324,7 @@ end
 
 function DataService.TrySpend(player: Player, amount: number): boolean
 	local data = playerData[player.UserId]
-	if not data or amount <= 0 or data.cash < amount then
+	if not data or amount < 0 or data.cash < amount then
 		return false
 	end
 	data.cash -= amount

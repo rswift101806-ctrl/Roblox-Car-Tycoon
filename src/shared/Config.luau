@@ -16,6 +16,7 @@ local Config = {
 		Radius = 100, -- studs from world origin to each plot's center
 		Width = 50, -- studs, facing the hub
 		Depth = 50, -- studs, front-to-back
+		DealershipRadius = 12, -- studs; how close a player must be to SellCar
 	},
 
 	Bays = {
@@ -83,6 +84,16 @@ local Config = {
 	RateLimits = {
 		PurchaseBay = 0.5,
 		CollectIncome = 0.5,
+		SelectPart = 0.5,
+		BuildCar = 1,
+		SellCar = 1,
+	},
+
+	-- Car model placeholder geometry (CarBuildService). Real art comes later.
+	Car = {
+		ChassisSize = Vector3.new(6, 2, 12),
+		WheelRadius = 1.5,
+		WheelWidth = 1,
 	},
 
 	DragStrip = {
