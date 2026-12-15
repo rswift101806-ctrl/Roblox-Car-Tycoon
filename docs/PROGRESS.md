@@ -5,6 +5,34 @@ section.
 
 ## Done
 
+- **Tycoon core** (`PlotBuilder`, `PlotService`, `BayEconomyService`): hub +
+  8 fixed plots built once at server start; each player auto-assigned a
+  plot on join (released on leave), with `Player.RespawnLocation` set to
+  their own plot's spawn. Starter bay free, 5 more unlockable at rising
+  cost (`Config.Bays.Cost`); passive income ticks into a per-player
+  collector every `Config.Bays.TickSeconds`, collected via a `CollectPad`
+  click or the `CollectIncome` remote. `PurchaseBay`/`CollectIncome`
+  remotes and the matching in-world `ClickDetector`s both go through the
+  same rate-limited, `DataService`-backed logic in `BayEconomyService`.
+  Bay-stand visuals (owned/buyable/hidden, tweened reveal) driven by
+  `PlotBuilder.UpdateBayVisuals`. Added `DataService.PlayerDataLoaded` so
+  `BayEconomyService` can push a newly-joined player's initial visuals/
+  sync without polling. New `RateLimiter` and `PlayerDataSync` utility
+  modules. Branch `feature/tycoon-core` pushed, PR opened (base
+  `foundation/design-dataservice-tooling`, not merged):
+  https://github.com/rswift101806-ctrl/Roblox-Car-Tycoon/pull/2
+  - **Bug found & fixed while playtesting**: `Player.RespawnLocation`
+    rejects a plain `Part` - it needs an actual `SpawnLocation` instance.
+    `PlotBuilder`'s per-plot spawn point now creates a real
+    `SpawnLocation`.
+  - Playtested end-to-end through the real `PurchaseBay`/`CollectIncome`
+    remotes via the `Roblox_Studio` MCP (Rojo not live-connected, so the
+    repo files were mirrored into Studio manually - see "Rojo status"
+    below): join → data loads → plot assigned → visuals correct;
+    insufficient-funds rejection; immediate-repeat rate-limiting
+    rejection; successful purchase after income accrues, with bay
+    visuals flipping to Owned and the next bay becoming buyable; no new
+    console errors/warnings.
 - **Tooling**: Switched from Aftman to Rokit. `rokit.toml` pins
   `rojo-rbx/rojo@7.7.1`, installed via `rokit install`. Verified
   `default.project.json` maps `src/server` -> `ServerScriptService/Server`,
@@ -46,18 +74,14 @@ section.
 
 ## Left (queue order)
 
-1. **Tycoon core** (`PlotService`, `BayEconomyService`): 8 plots around a
-   hub, auto-assign on join / release on leave; starter bay free + 5
-   purchasable with rising cost; passive income per bay into a collector;
-   collect pad/button; purchase buttons that appear in order as earlier
-   ones are bought (tweened per the Feel section in DESIGN.md).
-2. **CarBuilder**: 5 slots (engine/tires/body/turbo/paint) x 5 tiers;
+1. **CarBuilder**: 5 slots (engine/tires/body/turbo/paint) x 5 tiers;
    assemble on the lift with placeholder block/mesh parts; sell at the
    dealership pad for cash from the `Value` stat.
-3. **Feel pass**: tweens on buttons/cash counter, money popups, purchase/
+2. **Feel pass**: tweens on buttons/cash counter, money popups, purchase/
    sell sound+particle hooks - wherever not already covered while
-   building 1-2.
-4. **Self-review pass** over everything new, for bugs/exploits, once the
+   building 1 (tycoon-core's bay-stand reveal tween and collect-pad label
+   are already done).
+3. **Self-review pass** over everything new, for bugs/exploits, once the
    queue above is done. List fixes here, not just "reviewed, looks fine."
 
 ## Decisions made and why
