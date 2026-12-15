@@ -8,7 +8,16 @@
         "$path": "src/shared"
       },
       "Remotes": {
-        "$className": "Folder"
+        "$className": "Folder",
+        "PurchaseBay": {
+          "$className": "RemoteFunction"
+        },
+        "CollectIncome": {
+          "$className": "RemoteFunction"
+        },
+        "PlayerDataUpdated": {
+          "$className": "RemoteEvent"
+        }
       }
     },
     "ServerScriptService": {

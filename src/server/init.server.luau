@@ -2,6 +2,17 @@
 
 local ServerScriptService = game:GetService("ServerScriptService")
 
-local DataService = require(ServerScriptService.Server.Services.DataService)
+local Server = ServerScriptService.Server
 
-print(string.format("[Server] Car Tycoon started (DataService loaded: %s)", tostring(DataService ~= nil)))
+local DataService = require(Server.Services.DataService)
+local PlotService = require(Server.Services.PlotService)
+local BayEconomyService = require(Server.Services.BayEconomyService)
+
+print(
+	string.format(
+		"[Server] Car Tycoon started (DataService: %s, PlotService: %s, BayEconomyService: %s)",
+		tostring(DataService ~= nil),
+		tostring(PlotService ~= nil),
+		tostring(BayEconomyService ~= nil)
+	)
+)

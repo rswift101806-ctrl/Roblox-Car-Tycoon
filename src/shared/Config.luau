@@ -12,6 +12,10 @@ local Config = {
 
 	Plots = {
 		Count = 8, -- fixed plots around the hub; extra joiners queue/spectate in MVP
+		HubRadius = 24, -- studs; the central spawn plaza
+		Radius = 100, -- studs from world origin to each plot's center
+		Width = 50, -- studs, facing the hub
+		Depth = 50, -- studs, front-to-back
 	},
 
 	Bays = {
@@ -20,6 +24,8 @@ local Config = {
 		Cost = { [2] = 250, [3] = 750, [4] = 2000, [5] = 5000, [6] = 12000 },
 		IncomePerBayPerTick = 5, -- cash added to the collector per owned bay, per tick
 		TickSeconds = 10,
+		StandSize = Vector3.new(6, 8, 6), -- studs; placeholder bay-stand block
+		Spacing = 9, -- studs between bay-stand centers, in a row
 	},
 
 	-- Tier display names, in order. Index == the tier number used everywhere else.
@@ -69,6 +75,15 @@ local Config = {
 	},
 
 	SellPriceMultiplier = 1.0, -- sell price = multiplier * sum(Value across equipped parts)
+
+	-- Minimum seconds between two accepted requests from the same player on
+	-- each remote, enforced server-side - not how often the action can
+	-- succeed (cost/ownership checks handle that), just how fast a client
+	-- can spam the request at all.
+	RateLimits = {
+		PurchaseBay = 0.5,
+		CollectIncome = 0.5,
+	},
 
 	DragStrip = {
 		LeaderboardSize = 10,

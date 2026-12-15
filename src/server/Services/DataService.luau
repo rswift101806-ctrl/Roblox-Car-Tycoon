@@ -425,6 +425,12 @@ function DataService.Save(player: Player): boolean
 	return saveData(player, false)
 end
 
+-- Fires (player: Player) once that player's data has finished loading and
+-- DataService.Get(player) is safe to call. Other server modules should
+-- wait for this instead of polling Get() in a loop.
+local playerDataLoadedEvent = Instance.new("BindableEvent")
+DataService.PlayerDataLoaded = playerDataLoadedEvent.Event
+
 local function onPlayerAdded(player: Player)
 	local claimed, data = claimSession(player)
 	if not claimed or not data then
@@ -432,6 +438,7 @@ local function onPlayerAdded(player: Player)
 		return
 	end
 	playerData[player.UserId] = data
+	playerDataLoadedEvent:Fire(player)
 end
 
 local function onPlayerRemoving(player: Player)
