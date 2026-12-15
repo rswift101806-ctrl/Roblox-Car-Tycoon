@@ -5,6 +5,31 @@ section.
 
 ## Done
 
+- **CarBuilder** (`GarageService`, `CarBuildService`, `CarModelBuilder`):
+  `SelectPart` buys/equips a tier into one of the 5 slots (validated
+  slot/tier, blocked once a car is built, rejects re-buying the already-
+  equipped tier). `BuildCar` requires all 5 slots equipped, computes
+  `CarStats` by summing each slot's tier contribution from
+  `Config.Parts`, writes `garage.builtCar` via `DataService`, and spawns
+  a placeholder car (tinted chassis + 4 wheels) on the plot's lift.
+  `SellCar` requires the player within `Config.Plots.DealershipRadius`
+  of their own dealership pad (server-checked position), pays
+  `Config.SellPriceMultiplier * stats.value`, records a history entry
+  via `DataService.AddCar`, clears `builtCar`/`parts`, and destroys the
+  car model. Branch `feature/car-builder` pushed, PR opened (base
+  `feature/tycoon-core`, not merged):
+  https://github.com/rswift101806-ctrl/Roblox-Car-Tycoon/pull/3
+  - **Bug found & fixed while playtesting**: `DataService.TrySpend`
+    rejected any `amount <= 0`, which made every tier-1 part
+    (intentionally free per Config/DESIGN) fail with
+    `InsufficientFunds`. Now only rejects negative amounts.
+  - Playtested end-to-end through the real `SelectPart`/`BuildCar`/
+    `SellCar` remotes via the `Roblox_Studio` MCP mirror: equipped all
+    5 slots at tier 1, confirmed computed stats match hand-calculated
+    sums from Config, confirmed slots lock after build and reject a
+    duplicate-tier buy, confirmed `SellCar` rejects when far from the
+    dealership pad and pays out correctly once in range, confirmed the
+    car model is destroyed on sale, no console errors.
 - **Tycoon core** (`PlotBuilder`, `PlotService`, `BayEconomyService`): hub +
   8 fixed plots built once at server start; each player auto-assigned a
   plot on join (released on leave), with `Player.RespawnLocation` set to
@@ -74,14 +99,12 @@ section.
 
 ## Left (queue order)
 
-1. **CarBuilder**: 5 slots (engine/tires/body/turbo/paint) x 5 tiers;
-   assemble on the lift with placeholder block/mesh parts; sell at the
-   dealership pad for cash from the `Value` stat.
-2. **Feel pass**: tweens on buttons/cash counter, money popups, purchase/
+1. **Feel pass**: tweens on buttons/cash counter, money popups, purchase/
    sell sound+particle hooks - wherever not already covered while
-   building 1 (tycoon-core's bay-stand reveal tween and collect-pad label
-   are already done).
-3. **Self-review pass** over everything new, for bugs/exploits, once the
+   building tycoon-core/CarBuilder (bay-stand reveal tween and collect-
+   pad label are already done; purchase/sell/build have no sound,
+   particle, or money-popup feedback yet).
+2. **Self-review pass** over everything new, for bugs/exploits, once the
    queue above is done. List fixes here, not just "reviewed, looks fine."
 
 ## Decisions made and why

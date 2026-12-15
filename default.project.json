@@ -17,6 +17,15 @@
         },
         "PlayerDataUpdated": {
           "$className": "RemoteEvent"
+        },
+        "SelectPart": {
+          "$className": "RemoteFunction"
+        },
+        "BuildCar": {
+          "$className": "RemoteFunction"
+        },
+        "SellCar": {
+          "$className": "RemoteFunction"
         }
       }
     },
