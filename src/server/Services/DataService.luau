@@ -203,10 +203,13 @@ local function keyFor(player: Player): string
 end
 
 -- Wraps a single DataStore call with retries and backoff. Every
--- UpdateAsync call in this module goes through here.
+-- UpdateAsync call in this module goes through here. `transform` returns
+-- the affected userIds as its second value (even on an unchanged/cancelled
+-- update) so Roblox's automated right-to-be-forgotten deletion can find
+-- this key - see get_best_practices' "User IDs in data store keys" entry.
 local function updateWithRetries(
 	key: string,
-	transform: (SavedRecord?) -> SavedRecord?,
+	transform: (SavedRecord?) -> (SavedRecord?, { number }?),
 	description: string
 ): (boolean, SavedRecord?)
 	local attempt = 0
@@ -241,7 +244,7 @@ local function claimSession(player: Player): (boolean, PlayerData?)
 	local key = keyFor(player)
 	local lockRejected = false
 
-	local function transform(current: SavedRecord?): SavedRecord?
+	local function transform(current: SavedRecord?): (SavedRecord?, { number }?)
 		if current and current.sessionLock and current.sessionLock.jobId ~= game.JobId then
 			local age = os.time() - current.sessionLock.timestamp
 			if age < SESSION_LOCK_TIMEOUT then
@@ -261,7 +264,7 @@ local function claimSession(player: Player): (boolean, PlayerData?)
 			schemaVersion = SCHEMA_VERSION,
 			data = data,
 			sessionLock = { jobId = game.JobId, timestamp = os.time() },
-		}
+		}, { player.UserId }
 	end
 
 	local ok, result = updateWithRetries(key, transform, "claim session for " .. player.Name)
@@ -282,7 +285,7 @@ local function saveData(player: Player, clearLock: boolean): boolean
 	end
 	local key = keyFor(player)
 
-	local function transform(_current: SavedRecord?): SavedRecord?
+	local function transform(_current: SavedRecord?): (SavedRecord?, { number }?)
 		local sessionLock: SessionLock? = nil
 		if not clearLock then
 			sessionLock = { jobId = game.JobId, timestamp = os.time() }
@@ -291,7 +294,7 @@ local function saveData(player: Player, clearLock: boolean): boolean
 			schemaVersion = SCHEMA_VERSION,
 			data = data,
 			sessionLock = sessionLock,
-		}
+		}, { player.UserId }
 	end
 
 	local ok = updateWithRetries(key, transform, "save data for " .. player.Name)
